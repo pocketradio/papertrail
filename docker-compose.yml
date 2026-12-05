@@ -13,6 +13,7 @@ services:
     depends_on:
       - redis
       - qdrant
+      - ollama
 
   worker:
     build: .
@@ -26,6 +27,13 @@ services:
     depends_on:
       - redis
       - qdrant
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
 
   redis:
     image: redis:7-alpine
@@ -74,4 +82,5 @@ volumes:
   paper_data:
   redis_data:
   qdrant_data:
+  ollama_data:
 
