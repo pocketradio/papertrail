@@ -15,5 +15,6 @@ class Runtime:
     store: Any
     arxiv: Any
     embedder: Any | None = None
+    generator: Any | None = None
     queue: Any | None = None
 

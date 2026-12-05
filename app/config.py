@@ -21,3 +21,8 @@ class Settings(BaseSettings):
     arxiv_min_interval_seconds: float = 3.0
     low_text_threshold: int = 100
 
+    ollama_url: str = "http://ollama:11434"
+    ollama_model: str = "qwen3.5:4b"
+    ollama_timeout_seconds: float = 120.0
+    ollama_retries: int = 2
+

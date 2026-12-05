@@ -73,9 +73,19 @@ class RetrievedChunk(BaseModel):
     source: str
 
 
+class Citation(BaseModel):
+    chunk_id: str
+    paper_id: str
+    section: str
+    page_start: int
+    page_end: int
+
+
 class QueryResponse(BaseModel):
     question: str
     mode: RetrievalMode
     chunks: list[RetrievedChunk]
     timings_ms: dict[str, float]
+    answer: str | None = None
+    citations: list[Citation] = Field(default_factory=list)
 
