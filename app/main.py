@@ -10,8 +10,10 @@ from redis.asyncio import Redis
 from app.api.health import router as health_router
 from app.api.metrics import router as metrics_router
 from app.api.papers import router as papers_router
+from app.api.query import router as query_router
 from app.config import Settings
 from app.ingest.arxiv import ArxivClient
+from app.retrieval.embed import LocalEmbedder
 from app.retrieval.store import QdrantStore
 from app.runtime import Runtime
 
@@ -34,6 +36,7 @@ async def lifespan(app: FastAPI):
         redis=redis,
         store=store,
         arxiv=ArxivClient(settings.paper_storage_dir, settings.arxiv_min_interval_seconds),
+        embedder=LocalEmbedder(settings.dense_model, settings.sparse_model),
     )
     yield
     await redis.aclose()
@@ -44,4 +47,5 @@ app = FastAPI(title="PaperTrail", lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(metrics_router)
 app.include_router(papers_router)
+app.include_router(query_router)
 
