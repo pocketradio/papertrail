@@ -1,0 +1,31 @@
+{
+  "title": "PaperTrail",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Query latency",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum by (mode) (rate(papertrail_query_latency_seconds_sum[5m])) / sum by (mode) (rate(papertrail_query_latency_seconds_count[5m]))"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Query requests",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "sum by (mode, outcome) (rate(papertrail_query_requests_total[5m]))"}]
+    },
+    {
+      "type": "stat",
+      "title": "Indexed chunks",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 8},
+      "targets": [{"expr": "papertrail_indexed_chunks"}]
+    },
+    {
+      "type": "stat",
+      "title": "Answer refusals",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 8},
+      "targets": [{"expr": "increase(papertrail_answer_refusals_total[1h])"}]
+    }
+  ]
+}
