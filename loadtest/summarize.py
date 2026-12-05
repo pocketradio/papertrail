@@ -7,7 +7,11 @@ from pathlib import Path
 
 
 def summarize_stats(path: Path) -> dict[str, object]:
-    rows = list(csv.DictReader(path.open(newline="", encoding="utf-8")))
+    rows = [
+        row
+        for row in csv.DictReader(path.open(newline="", encoding="utf-8"))
+        if row["Name"] != "Aggregated"
+    ]
     if not rows:
         raise ValueError("load statistics file is empty")
     request_count = sum(int(row["Request Count"]) for row in rows)

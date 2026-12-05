@@ -8,7 +8,8 @@ def test_load_summary_reports_failures_throughput_and_p95(tmp_path) -> None:
     stats.write_text(
         "Type,Name,Request Count,Failure Count,Average Response Time,95%,Requests/s\n"
         "POST,query,20,2,120,240,4.0\n"
-        "GET,health,10,0,10,20,2.0\n",
+        "GET,health,10,0,10,20,2.0\n"
+        ",Aggregated,30,2,80,240,6.0\n",
         encoding="utf-8",
     )
 
