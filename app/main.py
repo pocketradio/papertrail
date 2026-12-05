@@ -13,6 +13,7 @@ from app.api.papers import router as papers_router
 from app.api.query import router as query_router
 from app.config import Settings
 from app.ingest.arxiv import ArxivClient
+from app.generation.ollama import OllamaGenerator
 from app.retrieval.embed import LocalEmbedder
 from app.retrieval.store import QdrantStore
 from app.runtime import Runtime
@@ -37,6 +38,12 @@ async def lifespan(app: FastAPI):
         store=store,
         arxiv=ArxivClient(settings.paper_storage_dir, settings.arxiv_min_interval_seconds),
         embedder=LocalEmbedder(settings.dense_model, settings.sparse_model),
+        generator=OllamaGenerator(
+            settings.ollama_url,
+            settings.ollama_model,
+            settings.ollama_timeout_seconds,
+            settings.ollama_retries,
+        ),
     )
     yield
     await redis.aclose()
