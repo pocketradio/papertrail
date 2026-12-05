@@ -7,6 +7,7 @@ from qdrant_client import AsyncQdrantClient, models
 
 from app.metrics import indexed_chunks, indexed_papers
 from app.models import ChunkRecord
+from app.retrieval.types import SearchHit
 
 
 class QdrantStore:
@@ -18,6 +19,7 @@ class QdrantStore:
     async def ensure_collection(self) -> None:
         try:
             await self.client.get_collection(self.collection_name)
+            await self._ensure_payload_indexes()
             return
         except Exception:
             pass
@@ -34,6 +36,49 @@ class QdrantStore:
                 "sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)
             },
         )
+        await self._ensure_payload_indexes()
+
+    async def _ensure_payload_indexes(self) -> None:
+        for field_name in ("paper_id", "section"):
+            try:
+                await self.client.create_payload_index(
+                    collection_name=self.collection_name,
+                    field_name=field_name,
+                    field_schema=models.PayloadSchemaType.KEYWORD,
+                    wait=True,
+                )
+            except Exception:
+                continue
+
+    async def search(
+        self,
+        vector: list[float] | models.SparseVector,
+        using: str,
+        limit: int,
+        paper_ids: Iterable[str] | None = None,
+    ) -> list[SearchHit]:
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        query_filter = None
+        if paper_ids:
+            query_filter = models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="paper_id",
+                        match=models.MatchAny(any=list(paper_ids)),
+                    )
+                ]
+            )
+        response = await self.client.query_points(
+            collection_name=self.collection_name,
+            query=vector,
+            using=using,
+            query_filter=query_filter,
+            limit=limit,
+            with_payload=True,
+            with_vectors=False,
+        )
+        return [_hit_from_point(point, using) for point in response.points]
 
     async def replace_paper(
         self,
@@ -104,4 +149,19 @@ class QdrantStore:
         papers = await self.list_papers()
         indexed_papers.set(len(papers))
         indexed_chunks.set(sum(int(paper["chunk_count"]) for paper in papers))
+
+
+def _hit_from_point(point: object, source: str) -> SearchHit:
+    payload = point.payload
+    return SearchHit(
+        chunk_id=str(point.id),
+        paper_id=str(payload["paper_id"]),
+        paper_title=str(payload["paper_title"]),
+        section=str(payload["section"]),
+        page_start=int(payload["page_start"]),
+        page_end=int(payload["page_end"]),
+        text=str(payload["text"]),
+        score=float(point.score),
+        source=source,
+    )
 
