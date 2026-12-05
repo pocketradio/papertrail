@@ -25,6 +25,7 @@ parser = [
     "pymupdf4llm>=0.0.17",
 ]
 dev = [
+    "locust>=2.32",
     "pytest>=8.0",
 ]
 
