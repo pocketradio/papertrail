@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -46,4 +48,34 @@ class JobStatusResponse(BaseModel):
     arxiv_id: str
     status: str
     error: str | None = None
+
+
+RetrievalMode = Literal["dense", "bm25", "hybrid", "hybrid-rerank"]
+
+
+class QueryRequest(BaseModel):
+    question: str = Field(min_length=1)
+    mode: RetrievalMode = "hybrid-rerank"
+    top_k: int = Field(default=5, ge=1, le=100)
+    paper_ids: list[str] | None = None
+    generate: bool = False
+
+
+class RetrievedChunk(BaseModel):
+    chunk_id: str
+    paper_id: str
+    paper_title: str
+    section: str
+    page_start: int
+    page_end: int
+    text: str
+    score: float
+    source: str
+
+
+class QueryResponse(BaseModel):
+    question: str
+    mode: RetrievalMode
+    chunks: list[RetrievedChunk]
+    timings_ms: dict[str, float]
 
