@@ -16,6 +16,9 @@ class FakeResponse:
     def __init__(self, text: str) -> None:
         self.text = text
 
+    def raise_for_status(self) -> None:
+        return None
+
 
 class FakeRedis:
     def __init__(self) -> None:
@@ -46,6 +49,38 @@ def test_arxiv_metadata_requires_an_entry(monkeypatch: pytest.MonkeyPatch, tmp_p
 
     with pytest.raises(ValueError, match="paper not found"):
         asyncio.run(client.fetch_metadata("9999.99999"))
+
+
+def test_arxiv_request_retries_transient_http_failure(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    class RetryClient:
+        calls = 0
+
+        def __init__(self, *args, **kwargs) -> None:
+            return None
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args) -> None:
+            return None
+
+        async def get(self, url: str, params=None):
+            type(self).calls += 1
+            if self.calls == 1:
+                raise OSError("temporary network failure")
+            return FakeResponse('<feed xmlns="http://www.w3.org/2005/Atom" />')
+
+    async def no_sleep(seconds: float) -> None:
+        return None
+
+    client = ArxivClient(tmp_path, min_interval_seconds=0)
+    monkeypatch.setattr("app.ingest.arxiv.httpx.AsyncClient", RetryClient)
+    monkeypatch.setattr("app.ingest.arxiv.asyncio.sleep", no_sleep)
+
+    with pytest.raises(ValueError, match="paper not found"):
+        asyncio.run(client.fetch_metadata("9999.99999"))
+
+    assert RetryClient.calls == 2
 
 
 def test_job_status_round_trip_preserves_failure_reason() -> None:
