@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import uuid
 from dataclasses import dataclass
 from typing import Iterable
 
@@ -29,7 +30,7 @@ def _words(text: str) -> list[str]:
 
 def _chunk_id(paper_id: str, section: str, index: int, text: str) -> str:
     value = f"{paper_id}|{section}|{index}|{text}".encode("utf-8")
-    return hashlib.sha1(value).hexdigest()
+    return str(uuid.UUID(bytes=hashlib.sha1(value).digest()[:16]))
 
 
 def chunk_sections(

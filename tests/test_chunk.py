@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from app.ingest.chunk import ChunkSettings, chunk_sections
 from app.ingest.parse import Section
 from app.models import PaperMetadata
@@ -40,5 +42,6 @@ def test_chunk_ids_are_stable_and_embed_text_contains_context() -> None:
     second = chunk_sections(paper, [section], ChunkSettings(target_words=3, overlap_words=1))
 
     assert [chunk.chunk_id for chunk in first] == [chunk.chunk_id for chunk in second]
+    UUID(first[0].chunk_id)
     assert first[0].embed_text.startswith("A Paper > 1 Introduction\n")
 
