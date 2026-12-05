@@ -63,6 +63,7 @@ class FakeResponse:
 
 class FakeClient:
     calls = 0
+    last_payload: dict[str, object] | None = None
 
     def __init__(self, *args, **kwargs) -> None:
         return None
@@ -75,6 +76,7 @@ class FakeClient:
 
     async def post(self, url: str, json: dict[str, object]) -> FakeResponse:
         self.calls += 1
+        type(self).last_payload = json
         return FakeResponse({"message": {"content": "Momentum is used [cite:abc123]."}})
 
 
@@ -86,6 +88,17 @@ def test_generator_returns_grounded_answer(monkeypatch) -> None:
 
     assert result.answer == "Momentum is used [p. 4]."
     assert [citation.chunk_id for citation in result.citations] == ["abc123"]
+
+
+def test_generator_bounds_output_and_disables_thinking(monkeypatch) -> None:
+    monkeypatch.setattr("app.generation.ollama.httpx.AsyncClient", FakeClient)
+    generator = OllamaGenerator("http://ollama", "qwen3.5:4b", 1, 0, 128, 0.2)
+
+    asyncio.run(generator.generate("What optimizer?", [chunk()]))
+
+    assert FakeClient.last_payload is not None
+    assert FakeClient.last_payload["think"] is False
+    assert FakeClient.last_payload["options"] == {"num_predict": 128, "temperature": 0.2}
 
 
 def test_generator_refuses_answers_without_citations(monkeypatch) -> None:

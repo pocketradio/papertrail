@@ -25,4 +25,6 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3.5:4b"
     ollama_timeout_seconds: float = 120.0
     ollama_retries: int = 2
+    ollama_max_tokens: int = 256
+    ollama_temperature: float = 0.1
 

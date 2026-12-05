@@ -43,6 +43,8 @@ async def lifespan(app: FastAPI):
             settings.ollama_model,
             settings.ollama_timeout_seconds,
             settings.ollama_retries,
+            settings.ollama_max_tokens,
+            settings.ollama_temperature,
         ),
     )
     yield

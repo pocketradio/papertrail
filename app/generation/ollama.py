@@ -18,11 +18,21 @@ class GenerationResult:
 
 
 class OllamaGenerator:
-    def __init__(self, base_url: str, model: str, timeout: float, retries: int) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        timeout: float,
+        retries: int,
+        max_tokens: int = 256,
+        temperature: float = 0.1,
+    ) -> None:
         self.url = f"{base_url.rstrip('/')}/api/chat"
         self.model = model
         self.timeout = timeout
         self.retries = retries
+        self.max_tokens = max_tokens
+        self.temperature = temperature
 
     async def generate(self, question: str, chunks: list[RetrievedChunk]) -> GenerationResult:
         if not chunks:
@@ -31,6 +41,11 @@ class OllamaGenerator:
         payload = {
             "model": self.model,
             "stream": False,
+            "think": False,
+            "options": {
+                "num_predict": self.max_tokens,
+                "temperature": self.temperature,
+            },
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_prompt(question, chunks)},
