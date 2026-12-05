@@ -91,13 +91,13 @@ def request(method: str, path: str, json: dict | None = None) -> httpx.Response:
     return asyncio.run(run())
 
 
-def test_query_rejects_generation_until_phase_four() -> None:
+def test_query_requires_retrieval_before_generation() -> None:
     app.state.runtime = SimpleNamespace(embedder=None, store=None)
 
     response = request("POST", "/query", {"question": "What happened?", "generate": True})
 
-    assert response.status_code == 400
-    assert response.json()["detail"] == "generation is not available yet"
+    assert response.status_code == 503
+    assert response.json()["detail"] == "retrieval is not ready"
 
 
 def test_query_reports_retrieval_unavailable() -> None:
@@ -106,3 +106,25 @@ def test_query_reports_retrieval_unavailable() -> None:
     response = request("POST", "/query", {"question": "What happened?"})
 
     assert response.status_code == 503
+
+
+def test_query_attaches_generated_answer_and_citations() -> None:
+    class FakeGenerator:
+        async def generate(self, question, chunks):
+            return SimpleNamespace(
+                answer="Grounded [p. 1]",
+                citations=[SimpleNamespace(chunk_id=chunks[0].chunk_id, paper_id=chunks[0].paper_id, section=chunks[0].section, page_start=1, page_end=1)],
+                invalid_citations=[],
+            )
+
+    app.state.runtime = SimpleNamespace(
+        embedder=FakeEmbedder(),
+        store=FakeStore(),
+        generator=FakeGenerator(),
+    )
+
+    response = request("POST", "/query", {"question": "training", "generate": True})
+
+    assert response.status_code == 200
+    assert response.json()["answer"] == "Grounded [p. 1]"
+    assert response.json()["citations"][0]["chunk_id"] == "dense-one"
