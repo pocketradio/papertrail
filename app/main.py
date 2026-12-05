@@ -27,29 +27,31 @@ async def lifespan(app: FastAPI):
     settings = Settings()
     redis = Redis.from_url(settings.redis_url, decode_responses=True)
     qdrant = AsyncQdrantClient(url=settings.qdrant_url)
-    store = QdrantStore(qdrant, settings.qdrant_collection, settings.dense_dimensions)
     try:
-        await store.ensure_collection()
-    except Exception:
-        LOGGER.warning("qdrant collection is not ready", exc_info=True)
-    app.state.runtime = Runtime(
-        settings=settings,
-        redis=redis,
-        store=store,
-        arxiv=ArxivClient(settings.paper_storage_dir, settings.arxiv_min_interval_seconds),
-        embedder=LocalEmbedder(settings.dense_model, settings.sparse_model),
-        generator=OllamaGenerator(
-            settings.ollama_url,
-            settings.ollama_model,
-            settings.ollama_timeout_seconds,
-            settings.ollama_retries,
-            settings.ollama_max_tokens,
-            settings.ollama_temperature,
-        ),
-    )
-    yield
-    await redis.aclose()
-    await qdrant.close()
+        store = QdrantStore(qdrant, settings.qdrant_collection, settings.dense_dimensions)
+        try:
+            await store.ensure_collection()
+        except Exception:
+            LOGGER.warning("qdrant collection is not ready", exc_info=True)
+        app.state.runtime = Runtime(
+            settings=settings,
+            redis=redis,
+            store=store,
+            arxiv=ArxivClient(settings.paper_storage_dir, settings.arxiv_min_interval_seconds),
+            embedder=LocalEmbedder(settings.dense_model, settings.sparse_model),
+            generator=OllamaGenerator(
+                settings.ollama_url,
+                settings.ollama_model,
+                settings.ollama_timeout_seconds,
+                settings.ollama_retries,
+                settings.ollama_max_tokens,
+                settings.ollama_temperature,
+            ),
+        )
+        yield
+    finally:
+        await redis.aclose()
+        await qdrant.close()
 
 
 app = FastAPI(title="PaperTrail", lifespan=lifespan)
