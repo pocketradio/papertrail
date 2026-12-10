@@ -31,6 +31,7 @@ async def lifespan(app: FastAPI):
         store = QdrantStore(qdrant, settings.qdrant_collection, settings.dense_dimensions)
         try:
             await store.ensure_collection()
+            await store.refresh_counts()
         except Exception:
             LOGGER.warning("qdrant collection is not ready", exc_info=True)
         app.state.runtime = Runtime(
@@ -46,6 +47,7 @@ async def lifespan(app: FastAPI):
                 settings.ollama_retries,
                 settings.ollama_max_tokens,
                 settings.ollama_temperature,
+                max_request_seconds=settings.ollama_timeout_seconds,
             ),
         )
         yield
