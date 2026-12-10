@@ -13,6 +13,7 @@ def parse_citations(
     chunks: list[RetrievedChunk],
 ) -> tuple[str, list[Citation], list[str]]:
     by_id = {chunk.chunk_id: chunk for chunk in chunks}
+    by_id.update({str(index): chunk for index, chunk in enumerate(chunks, start=1)})
     citations: list[Citation] = []
     invalid: list[str] = []
 
