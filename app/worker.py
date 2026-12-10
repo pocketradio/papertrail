@@ -4,7 +4,8 @@ from arq.connections import RedisSettings
 
 from app.config import Settings
 from app.ingest.arxiv import ArxivClient
-from app.ingest.pipeline import ingest_paper
+from app.ingest.pipeline import ingest_local_paper, ingest_paper
+from app.models import PaperMetadata
 from app.retrieval.embed import LocalEmbedder
 from app.retrieval.store import QdrantStore
 from app.runtime import Runtime
@@ -39,8 +40,21 @@ async def ingest_paper_job(ctx: dict[str, object], arxiv_id: str) -> None:
     await ingest_paper(arxiv_id, ctx["runtime"])
 
 
+async def ingest_local_paper_job(
+    ctx: dict[str, object],
+    paper_id: str,
+    title: str,
+    pdf_path: str,
+) -> None:
+    await ingest_local_paper(
+        PaperMetadata(arxiv_id=paper_id, title=title, authors=[], abstract=""),
+        pdf_path,
+        ctx["runtime"],
+    )
+
+
 class WorkerSettings:
-    functions = [ingest_paper_job]
+    functions = [ingest_paper_job, ingest_local_paper_job]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(Settings().redis_url)
