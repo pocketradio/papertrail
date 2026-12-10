@@ -38,6 +38,12 @@ class SubmitPapersResponse(BaseModel):
     jobs: list[PaperJob]
 
 
+class UploadPaperResponse(BaseModel):
+    paper_id: str
+    title: str
+    status: str
+
+
 class PaperSummary(BaseModel):
     paper_id: str
     paper_title: str
