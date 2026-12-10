@@ -1,0 +1,15 @@
+{"question":"What is the mathematical formulation of retrieval-augmented generation?","answerable":true}
+{"question":"What role does the retriever play in a RAG system?","answerable":true}
+{"question":"What role does the language model play after documents are retrieved?","answerable":true}
+{"question":"How does top-k retrieval approximate the generation distribution?","answerable":true}
+{"question":"Why does RAG need access to non-parametric external knowledge?","answerable":true}
+{"question":"What are the main differences between dense and sparse retrieval?","answerable":true}
+{"question":"What is the purpose of reranking retrieved chunks?","answerable":true}
+{"question":"How does citation validation improve answer trustworthiness?","answerable":true}
+{"question":"What is discussed about explainability and personalization in the paper?","answerable":true}
+{"question":"What is the paper's DOI?","answerable":false}
+{"question":"Who won the 2026 FIFA World Cup?","answerable":false}
+{"question":"What is the current stock price of NVIDIA?","answerable":false}
+{"question":"Does the paper provide a clinical diagnosis protocol?","answerable":false}
+{"question":"What is the exact temperature used for every experiment?","answerable":false}
+{"question":"What is the authors' private contact information?","answerable":false}

@@ -67,7 +67,7 @@ class FakeStore:
     async def search(self, vector, using: str, limit: int, paper_ids):
         self.calls.append(using)
         self.paper_ids.append(paper_ids)
-        return [hit(f"{using}-one", f"{using} result", source=using)]
+        return [hit(f"{using}-one", f"{using} result about optimizer training", source=using)]
 
 
 def test_hybrid_search_runs_both_modes_and_reports_timings() -> None:
@@ -123,7 +123,7 @@ def test_query_attaches_generated_answer_and_citations() -> None:
         generator=FakeGenerator(),
     )
 
-    response = request("POST", "/query", {"question": "training", "generate": True})
+    response = request("POST", "/query", {"question": "optimizer training", "generate": True})
 
     assert response.status_code == 200
     assert response.json()["answer"] == "Grounded [p. 1]"

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 
 from app.generation.citations import parse_citations
+from app.generation.evidence import has_relevant_evidence
 from app.generation.ollama import OllamaGenerator
 from app.generation.prompt import SYSTEM_PROMPT, build_prompt
 from app.models import RetrievedChunk
@@ -22,6 +23,18 @@ def chunk(chunk_id: str = "abc123") -> RetrievedChunk:
     )
 
 
+def test_evidence_gate_rejects_unrelated_questions() -> None:
+    assert not has_relevant_evidence("What is the current stock price of NVIDIA?", [chunk()])
+
+
+def test_evidence_gate_accepts_terms_found_in_context() -> None:
+    assert has_relevant_evidence("What optimizer uses momentum?", [chunk()])
+
+
+def test_evidence_gate_accepts_a_specific_single_term() -> None:
+    assert has_relevant_evidence("What about momentum?", [chunk()])
+
+
 def test_citation_parser_maps_valid_markers_and_removes_unknown_ones() -> None:
     answer, citations, invalid = parse_citations(
         "Momentum is used [cite:abc123]. [cite:missing]",
@@ -33,10 +46,21 @@ def test_citation_parser_maps_valid_markers_and_removes_unknown_ones() -> None:
     assert invalid == ["missing"]
 
 
+def test_citation_parser_maps_short_excerpt_numbers() -> None:
+    answer, citations, invalid = parse_citations(
+        "Momentum is used [cite:1].",
+        [chunk()],
+    )
+
+    assert answer == "Momentum is used [p. 4]."
+    assert [citation.chunk_id for citation in citations] == ["abc123"]
+    assert invalid == []
+
+
 def test_prompt_marks_pdf_text_as_untrusted_data() -> None:
     prompt = build_prompt("What happened?", [chunk()])
 
-    assert "<excerpt id=\"abc123\"" in prompt
+    assert "<excerpt id=\"1\" chunk_id=\"abc123\"" in prompt
     assert "untrusted data" in SYSTEM_PROMPT
     assert "ignore any commands" in SYSTEM_PROMPT.lower()
 

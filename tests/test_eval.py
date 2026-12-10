@@ -7,6 +7,7 @@ import pytest
 from eval.draft_questions import draft_questions
 from eval.metrics import calibrate_threshold, citation_accuracy, reciprocal_rank, recall_at_k
 from eval.run_eval import run_evaluation
+from eval.run_eval import _answer_keyword_recall
 from eval.schema import EvalQuestion
 
 
@@ -33,6 +34,11 @@ def test_threshold_calibration_chooses_best_boundary() -> None:
 
 def test_threshold_calibration_requires_samples() -> None:
     assert calibrate_threshold([]) is None
+
+
+def test_answer_rubric_measures_required_term_coverage() -> None:
+    assert _answer_keyword_recall("Dense retrieval uses semantic similarity.", ["dense", "semantic", "sparse"]) == 2 / 3
+    assert _answer_keyword_recall("NOT_FOUND", ["dense"]) == 0.0
 
 
 def test_question_drafts_are_unverified_until_human_review() -> None:
